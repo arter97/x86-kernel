@@ -48,6 +48,14 @@ struct xe_bo {
 	u32 flags;
 	/** @vm: VM this BO is attached to, for extobj this will be NULL */
 	struct xe_vm *vm;
+	/**
+	 * @lru_stamp: jiffies at the last LRU bump, done on a move into TT
+	 * and at exec time. Only describes the LRU position of a BO outside
+	 * a bulk move; BOs in one are aged by &xe_vm.lru_stamp instead.
+	 * Consulted by the shrinker's minimum age gate. Protected by BO's
+	 * dma-resv lock.
+	 */
+	unsigned long lru_stamp;
 	/** @tile: Tile this BO is attached to (kernel BO only) */
 	struct xe_tile *tile;
 	/** @placements: valid placements for this BO */
